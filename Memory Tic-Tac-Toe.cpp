@@ -1,16 +1,16 @@
 
-#include "MemoryGame.h"
+#include "Memory Tic-Tac-Toe.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
 
-// ==================== MemoryBoard ====================
+// ==================== MemoryTicTacToeBoard ====================
 
-MemoryBoard::MemoryBoard()
+MemoryTicTacToeBoard::MemoryTicTacToeBoard()
     : bgf::Board<char>(3, 3, BLANK) {
 }
 
-bool MemoryBoard::update_board(const bgf::Move<char>& move) {
+bool MemoryTicTacToeBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
     char sym = move.get_symbol();
@@ -24,7 +24,7 @@ bool MemoryBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
+bool MemoryTicTacToeBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
     for (int i = 0; i < 3; ++i) {
@@ -38,11 +38,11 @@ bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
         (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
 
-bool MemoryBoard::is_draw(const bgf::Player<char>& player) const {
+bool MemoryTicTacToeBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_win(player);
 }
 
-std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
+std::vector<bgf::Move<char>> MemoryTicTacToeBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
     moves.reserve(9 - n_moves);
 
@@ -56,7 +56,7 @@ std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
-std::vector<std::vector<char>> MemoryBoard :: get_display_matrix() const {
+std::vector<std::vector<char>> MemoryTicTacToeBoard::get_display_matrix() const {
 
 std::vector<std::vector<char>> NewBoard = board ;
  for (int i = 0 ; i < rows ; i++){
@@ -75,13 +75,13 @@ for (int j = 0 ; j < columns ; j++) {
 
 }
 
-// ==================== MemoryConsoleUI ====================
+// ==================== MemoryTicTacToeConsoleUI ====================
 
-MemoryConsoleUI::MemoryConsoleUI()
+MemoryTicTacToeConsoleUI::MemoryTicTacToeConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
 
-std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players() {
+std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryTicTacToeConsoleUI::setup_players() {
     auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
@@ -102,7 +102,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players
     };
 }
 
-std::optional<bgf::Move<char>> MemoryConsoleUI::get_human_move(const bgf::Player<char>& player) {
+std::optional<bgf::Move<char>> MemoryTicTacToeConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
         << "), enter x and y (0 to 2): ";
