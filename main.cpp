@@ -1,9 +1,9 @@
 
 #include "BoardGame_Framework.h"
 #include "Memory Tic-Tac-Toe.h"
-#include "XO_Game.h"
-#include <iostream>
 #include "Infinity_Game.h"
+#include <iostream>
+
 
 
 void play_memory_tic_tac_toe() {
