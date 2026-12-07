@@ -3,15 +3,8 @@
 #include "Memory Tic-Tac-Toe.h"
 #include "XO_Game.h"
 #include <iostream>
+#include "Infinity_Game.h"
 
-void play_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
-    auto players = ui->setup_players();
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
 
 void play_memory_tic_tac_toe() {
     auto ui = std::make_shared<MemoryTicTacToeConsoleUI>();
@@ -22,13 +15,23 @@ void play_memory_tic_tac_toe() {
     game.run();
 }
 
+void play_infinity_tic_tac_toe() {
+auto ui =std::make_shared<InfinityConsoleUI>();
+auto board =std::make_shared<InfinityBoard>();
+auto players = ui->setup_players();
+
+bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            << "2. Memory Tic-Tac-Toe (3x3)\n"
+            << "1. Memory Tic-Tac-Toe (3x3)\n"
+            << "2. Infinity Tic-Tac-Toe (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -43,10 +46,10 @@ int main() {
 
         switch (choice) {
         case 1:
-            play_xo();
+            play_memory_tic_tac_toe();
             break;
         case 2:
-            play_memory_tic_tac_toe();
+            play_infinity_tic_tac_toe();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
