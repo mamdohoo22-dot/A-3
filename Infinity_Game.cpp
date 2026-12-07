@@ -22,17 +22,17 @@ bool InfinityBoard::update_board(const bgf::Move<char>& move) {
     ++n_moves;
     move_history.push_back({ x, y });
 
-    // Check if this move wins BEFORE removing the oldest mark
-    bgf::Player<char> probe("probe", sym, bgf::PlayerType::HUMAN);
-    if (is_win(probe)) {
-        return true;
-    }
-
     // Remove the oldest mark once total active marks exceed 6
     if (move_history.size() > 6) {
         std::pair<int, int> oldest = move_history.front();
         board[oldest.first][oldest.second] = BLANK;
         move_history.pop_front();
+    }
+    
+    // Check if this move wins BEFORE removing the oldest mark
+    bgf::Player<char> probe("probe", sym, bgf::PlayerType::HUMAN);
+    if (is_win(probe)) {
+        return true;
     }
 
     return true;
