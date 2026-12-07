@@ -1,19 +1,18 @@
 #pragma once
- 
+
 #include "BoardGame_Framework.h"
 #include <array>
+#include <deque>
 #include <memory>
 #include <optional>
 #include <string>
-#include <vector>
-#include <deque>
 #include <utility>
+#include <vector>
 
 class InfinityBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    std::deque<std::pair<int,int>>move_history; 
-    bool has_line(char c, int x, int y, int dx, int dy) const;
+    std::deque<std::pair<int, int>> move_history;
 
 public:
     InfinityBoard();
@@ -24,6 +23,7 @@ public:
 
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
+
 class InfinityConsoleUI : public bgf::ConsoleUI<char> {
 public:
     InfinityConsoleUI();
