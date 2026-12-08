@@ -1,4 +1,4 @@
-#include "Infinity_Game.h"
+#include "Infinity Tic-Tac-Toe.h"
 #include <iostream>
 #include <limits>
 

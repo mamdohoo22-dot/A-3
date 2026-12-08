@@ -1,7 +1,7 @@
 
 #include "BoardGame_Framework.h"
 #include "Memory Tic-Tac-Toe.h"
-#include "Infinity_Game.h"
+#include "Infinity Tic-Tac-Toe.h"
 #include <iostream>
 
 
@@ -16,13 +16,12 @@ void play_memory_tic_tac_toe() {
 }
 
 void play_infinity_tic_tac_toe() {
-auto ui =std::make_shared<InfinityConsoleUI>();
-auto board =std::make_shared<InfinityBoard>();
-auto players = ui->setup_players();
+    auto ui = std::make_shared<InfinityConsoleUI>();
+    auto board = std::make_shared<InfinityBoard>();
+    auto players = ui->setup_players();
 
-bgf::GameEngine<char> game(board, players, ui);
+    bgf::GameEngine<char> game(board, players, ui);
     game.run();
-
 }
 
 int main() {
