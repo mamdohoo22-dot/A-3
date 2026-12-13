@@ -1,20 +1,11 @@
 
 #include "BoardGame_Framework.h"
-#include "MemoryGame.h"
 #include "SUS_Game.h"
 #include "FourinRow.h"
 #include "Memory Tic-Tac-Toe.h"
 #include "Infinity Tic-Tac-Toe.h"
 #include <iostream>
 
-void play_xo() {
-    auto ui = std::make_shared<MemoryConsoleUI>();
-    auto board = std::make_shared<MemoryBoard>();
- auto players = ui->setup_players();
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
 
 
 void play_memory_tic_tac_toe() {
@@ -58,11 +49,10 @@ int main() {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. Memory game (3x3)\n"
-            << "2. SUS game (3x3)\n"
-            << "3. 4inRow game (6x7)\n"
-            << "4. Memory Tic-Tac-Toe (3x3)\n"
-            << "5. Infinity Tic-Tac-Toe (3x3)\n"
+            << "1. SUS game (3x3)\n"
+            << "2. 4inRow game (6x7)\n"
+            << "3. Memory Tic-Tac-Toe (3x3)\n"
+            << "4. Infinity Tic-Tac-Toe (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -77,20 +67,16 @@ int main() {
 
         switch (choice) {
         case 1:
-            play_xo();
-            break;
-
-            case 2 :
                 play_sus();
                 break ;
 
-            case 3 : 
+            case 2 : 
                 play_FourinRow();
                 break ;
-           case 4 :
+           case 3 :
             play_memory_tic_tac_toe();
             break;
-        case 5:
+        case 4:
             play_infinity_tic_tac_toe();
             break;
         default:
