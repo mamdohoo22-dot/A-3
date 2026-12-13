@@ -1,9 +1,10 @@
-
 #include "BoardGame_Framework.h"
 #include "SUS_Game.h"
 #include "FourinRow.h"
 #include "Memory Tic-Tac-Toe.h"
 #include "Infinity Tic-Tac-Toe.h"
+#include "FiveByFive_Game.h"
+#include "Word_Game.h"
 #include <iostream>
 
 
@@ -43,6 +44,22 @@ auto ui = std::make_shared<FourinRowConsoleUI>();
     game.run();
 
 }
+void play_five_by_five() {
+    auto ui = std::make_shared<FiveByFiveConsoleUI>();
+    auto board = std::make_shared<FiveByFiveBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_word_game() {
+    auto ui = std::make_shared<WordConsoleUI>();
+    auto board = std::make_shared<WordBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
@@ -53,6 +70,8 @@ int main() {
             << "2. 4inRow game (6x7)\n"
             << "3. Memory Tic-Tac-Toe (3x3)\n"
             << "4. Infinity Tic-Tac-Toe (3x3)\n"
+            << "5. 5x5 Tic-Tac-Toe (5x5)\n"
+            << "6. Word Tic-Tac-Toe (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -78,6 +97,12 @@ int main() {
             break;
         case 4:
             play_infinity_tic_tac_toe();
+            break;
+        case 5:
+            play_five_by_five();
+            break;
+        case 6:
+            play_word_game();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
