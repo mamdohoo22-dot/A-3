@@ -135,6 +135,148 @@ DiamondTicTacToeBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+DiamondTicTacToeMinimaxPlayer::DiamondTicTacToeMinimaxPlayer(
+    std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char DiamondTicTacToeMinimaxPlayer::opponent_symbol() const {
+    return symbol == 'X' ? 'O' : 'X';
+}
+
+int DiamondTicTacToeMinimaxPlayer::evaluate(
+    const bgf::Board<char>& sim_board) const {
+    constexpr int line_weights[2][5] = {
+        {0, 2, 14, 0, 0},
+        {0, 1, 5, 24, 0}
+    };
+    const auto& matrix = sim_board.get_board_matrix();
+    int scores[2] = {0, 0};
+    const char symbols[2] = {symbol, opponent_symbol()};
+
+    for (int direction_index = 0; direction_index < 4; ++direction_index) {
+        const auto& direction = DIRECTIONS[direction_index];
+        for (int length = 3; length <= 4; ++length) {
+            for (int row = 0; row < 5; ++row) {
+                for (int column = 0; column < 5; ++column) {
+                    int counts[2] = {0, 0};
+                    bool valid_line = true;
+
+                    for (int index = 0; index < length; ++index) {
+                        int next_row = row + index * direction.first;
+                        int next_column = column + index * direction.second;
+                        if (next_row < 0 || next_row >= 5 ||
+                            next_column < 0 || next_column >= 5 ||
+                            matrix[next_row][next_column] == '#') {
+                            valid_line = false;
+                            break;
+                        }
+
+                        for (int side = 0; side < 2; ++side) {
+                            if (matrix[next_row][next_column] == symbols[side]) {
+                                ++counts[side];
+                            }
+                        }
+                    }
+
+                    if (!valid_line || (counts[0] != 0 && counts[1] != 0)) {
+                        continue;
+                    }
+
+                    int line_index = length - 3;
+                    for (int side = 0; side < 2; ++side) {
+                        if (counts[side] > 0) {
+                            scores[side] += line_weights[line_index][counts[side]];
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return scores[0] - scores[1];
+}
+
+int DiamondTicTacToeMinimaxPlayer::minimax(
+    bgf::Board<char>& sim_board, int depth, int alpha, int beta,
+    bool maximizing) const {
+    bgf::Player<char> self_probe(name, symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opponent_probe(
+        "Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    if (sim_board.is_win(self_probe)) return 10000 + depth;
+    if (sim_board.is_win(opponent_probe)) return -10000 - depth;
+    if (sim_board.is_draw(self_probe)) return 0;
+    if (depth == 0) return evaluate(sim_board);
+
+    char mover = maximizing ? symbol : opponent_symbol();
+    std::vector<bgf::Move<char>> moves = sim_board.get_valid_moves(mover);
+    if (moves.empty()) return 0;
+
+    if (maximizing) {
+        int best_score = std::numeric_limits<int>::min();
+        for (const auto& move : moves) {
+            if (!sim_board.update_board(move)) continue;
+            int score = minimax(sim_board, depth - 1, alpha, beta, false);
+            sim_board.undo_move(move);
+            best_score = std::max(best_score, score);
+            alpha = std::max(alpha, best_score);
+            if (alpha >= beta) break;
+        }
+        return best_score;
+    }
+
+    int best_score = std::numeric_limits<int>::max();
+    for (const auto& move : moves) {
+        if (!sim_board.update_board(move)) continue;
+        int score = minimax(sim_board, depth - 1, alpha, beta, true);
+        sim_board.undo_move(move);
+        best_score = std::min(best_score, score);
+        beta = std::min(beta, best_score);
+        if (alpha >= beta) break;
+    }
+    return best_score;
+}
+
+std::optional<bgf::Move<char>> DiamondTicTacToeMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* current_board = get_board_ptr();
+    if (!current_board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board = current_board->clone();
+    if (!sim_board) return std::nullopt;
+
+    std::vector<bgf::Move<char>> moves = sim_board->get_valid_moves(symbol);
+    if (moves.empty()) return std::nullopt;
+
+    std::stable_sort(moves.begin(), moves.end(),
+        [](const bgf::Move<char>& left, const bgf::Move<char>& right) {
+            int left_distance = std::abs(left.get_x() - 2) +
+                                std::abs(left.get_y() - 2);
+            int right_distance = std::abs(right.get_x() - 2) +
+                                 std::abs(right.get_y() - 2);
+            return left_distance < right_distance;
+        });
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move;
+    int alpha = std::numeric_limits<int>::min();
+
+    for (const auto& move : moves) {
+        if (!sim_board->update_board(move)) continue;
+        int score = minimax(*sim_board, SEARCH_DEPTH - 1, alpha,
+                            std::numeric_limits<int>::max(), false);
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+        alpha = std::max(alpha, best_score);
+    }
+
+    return best_move;
+}
+
 DiamondTicTacToeConsoleUI::DiamondTicTacToeConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
@@ -146,9 +288,11 @@ DiamondTicTacToeConsoleUI::setup_players() {
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
-        if (type == bgf::PlayerType::RANDOM ||
-            type == bgf::PlayerType::AI) {
+        if (type == bgf::PlayerType::RANDOM) {
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        }
+        if (type == bgf::PlayerType::AI) {
+            return std::make_shared<DiamondTicTacToeMinimaxPlayer>(name, symbol);
         }
         return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
     };

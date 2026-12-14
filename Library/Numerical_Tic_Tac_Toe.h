@@ -26,6 +26,21 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
+class NumericalTicTacToeMinimaxPlayer : public bgf::Player<char> {
+private:
+    static constexpr int SEARCH_DEPTH = 3;
+
+    char opponent_symbol() const;
+    int evaluate(const bgf::Board<char>& board, char next_symbol) const;
+    int minimax(bgf::Board<char>& board, char last_mover, int depth,
+                int alpha, int beta, bool maximizing) const;
+
+public:
+    NumericalTicTacToeMinimaxPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
 class NumericalTicTacToeConsoleUI : public bgf::ConsoleUI<char> {
 public:
     NumericalTicTacToeConsoleUI();

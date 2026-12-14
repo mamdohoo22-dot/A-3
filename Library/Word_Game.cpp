@@ -1,19 +1,34 @@
 #include "Word_Game.h"
+#include <algorithm>
 #include <cctype>
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 
 
 WordBoard::WordBoard() : bgf::Board<char>(3, 3, BLANK) {
-    std::ifstream file("dic.txt");
+    std::ifstream file;
+    const char* dictionary_paths[] = {
+        "dic.txt",
+        "Library/dic.txt",
+    };
+
+    for (const char* path : dictionary_paths) {
+        file.open(path);
+        if (file.is_open()) break;
+        file.clear();
+    }
+
     if (!file.is_open()) {
-        std::cerr << "Could not open dic.txt\n";
-        return;
+        throw std::runtime_error(
+            "Could not open dic.txt. Run from the project root or Library directory.");
     }
 
     std::string word;
     while (file >> word) {
+        std::transform(word.begin(), word.end(), word.begin(),
+            [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
         dictionary.insert(word);
     }
 }

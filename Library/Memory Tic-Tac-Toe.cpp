@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iostream>
 #include <limits>
+#include <utility>
 
 // ==================== MemoryTicTacToeBoard ====================
 
@@ -24,6 +25,19 @@ bool MemoryTicTacToeBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
+bool MemoryTicTacToeBoard::undo_move(const bgf::Move<char>& move) {
+    int x = move.get_x();
+    int y = move.get_y();
+
+    if (!in_bounds(x, y) || board[x][y] != move.get_symbol()) {
+        return false;
+    }
+
+    board[x][y] = BLANK;
+    --n_moves;
+    return true;
+}
+
 bool MemoryTicTacToeBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
@@ -42,6 +56,10 @@ bool MemoryTicTacToeBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_win(player);
 }
 
+std::unique_ptr<bgf::Board<char>> MemoryTicTacToeBoard::clone() const {
+    return std::make_unique<MemoryTicTacToeBoard>(*this);
+}
+
 std::vector<bgf::Move<char>> MemoryTicTacToeBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
     moves.reserve(9 - n_moves);
@@ -54,6 +72,85 @@ std::vector<bgf::Move<char>> MemoryTicTacToeBoard::get_valid_moves(char symbol) 
         }
     }
     return moves;
+}
+
+MemoryTicTacToeMinimaxPlayer::MemoryTicTacToeMinimaxPlayer(
+    std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char MemoryTicTacToeMinimaxPlayer::opponent_symbol() const {
+    return symbol == 'X' ? 'O' : 'X';
+}
+
+int MemoryTicTacToeMinimaxPlayer::minimax(
+    bgf::Board<char>& sim_board, int depth, int alpha, int beta,
+    bool maximizing) const {
+    bgf::Player<char> self_probe(name, symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opponent_probe(
+        "Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+    if (sim_board.is_win(self_probe)) return 10 - depth;
+    if (sim_board.is_win(opponent_probe)) return depth - 10;
+    if (sim_board.is_draw(self_probe)) return 0;
+
+    char mover = maximizing ? symbol : opponent_symbol();
+    std::vector<bgf::Move<char>> moves = sim_board.get_valid_moves(mover);
+
+    if (maximizing) {
+        int best_score = std::numeric_limits<int>::min();
+        for (const auto& move : moves) {
+            if (!sim_board.update_board(move)) continue;
+            int score = minimax(sim_board, depth + 1, alpha, beta, false);
+            sim_board.undo_move(move);
+            best_score = std::max(best_score, score);
+            alpha = std::max(alpha, best_score);
+            if (alpha >= beta) break;
+        }
+        return best_score;
+    }
+
+    int best_score = std::numeric_limits<int>::max();
+    for (const auto& move : moves) {
+        if (!sim_board.update_board(move)) continue;
+        int score = minimax(sim_board, depth + 1, alpha, beta, true);
+        sim_board.undo_move(move);
+        best_score = std::min(best_score, score);
+        beta = std::min(beta, best_score);
+        if (alpha >= beta) break;
+    }
+    return best_score;
+}
+
+std::optional<bgf::Move<char>>
+MemoryTicTacToeMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* current_board = get_board_ptr();
+    if (!current_board) return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> sim_board = current_board->clone();
+    if (!sim_board) return std::nullopt;
+
+    std::vector<bgf::Move<char>> moves = sim_board->get_valid_moves(symbol);
+    if (moves.empty()) return std::nullopt;
+
+    int best_score = std::numeric_limits<int>::min();
+    int alpha = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move;
+
+    for (const auto& move : moves) {
+        if (!sim_board->update_board(move)) continue;
+        int score = minimax(*sim_board, 0, alpha,
+                            std::numeric_limits<int>::max(), false);
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+        alpha = std::max(alpha, best_score);
+    }
+
+    return best_move;
 }
 
 std::vector<std::vector<char>> MemoryTicTacToeBoard::get_display_matrix() const {
@@ -89,6 +186,9 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryTicTacToeConsoleUI::setu
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+
+        case bgf::PlayerType::AI:
+            return std::make_shared<MemoryTicTacToeMinimaxPlayer>(name, symbol);
 
         case bgf::PlayerType::HUMAN:
         default:

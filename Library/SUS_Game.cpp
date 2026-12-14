@@ -74,6 +74,17 @@ bool SUSBoard::is_win(const bgf::Player<char>& player) const {
    
 }
 
+bool SUSBoard::is_lose(const bgf::Player<char>& player) const {
+    if (n_moves != 9) return false;
+    char s = player.get_symbol();
+    if (s == 'S') return score_S < score_U;
+    if (s == 'U') return score_U < score_S;
+    return false;
+}
+
+int SUSBoard::get_score_s() const { return score_S; }
+int SUSBoard::get_score_u() const { return score_U; }
+
 bool SUSBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && score_S == score_U;
 }

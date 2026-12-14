@@ -29,6 +29,21 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
+class DiamondTicTacToeMinimaxPlayer : public bgf::Player<char> {
+private:
+    static constexpr int SEARCH_DEPTH = 5;
+
+    char opponent_symbol() const;
+    int evaluate(const bgf::Board<char>& board) const;
+    int minimax(bgf::Board<char>& board, int depth, int alpha, int beta,
+                bool maximizing) const;
+
+public:
+    DiamondTicTacToeMinimaxPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
 class DiamondTicTacToeConsoleUI : public bgf::ConsoleUI<char> {
 public:
     DiamondTicTacToeConsoleUI();
