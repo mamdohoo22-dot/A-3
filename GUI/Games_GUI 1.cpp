@@ -133,7 +133,7 @@ std::vector<GameDef> BuildGames() {
         "(they may share one mark).",
         InputMode::CELL, 'X', 'O', "Player X", "Player O", '#',
         [] { return std::make_shared<DiamondTicTacToeBoard>(); },
-        nullptr,   // no smart AI class exists for this game
+        [](const std::string& n, char s) { return std::make_shared<DiamondTicTacToeMinimaxPlayer>(n, s); },
         nullptr });
 
     g.push_back({ "4x4 Tic-Tac-Toe",

@@ -32,6 +32,8 @@ namespace {
                 std::filesystem::path(executable_path.data()).parent_path();
             dictionary_paths.push_back(executable_directory / L"dic.txt");
             dictionary_paths.push_back(executable_directory / L"Library" / L"dic.txt");
+            dictionary_paths.push_back(
+                executable_directory.parent_path() / L"Library" / L"dic.txt");
         }
 #endif
 
