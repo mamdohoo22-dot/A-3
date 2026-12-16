@@ -1,28 +1,55 @@
 #include "Word_Game.h"
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <vector>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+namespace {
+    std::ifstream open_dictionary() {
+        std::vector<std::filesystem::path> dictionary_paths = {
+            "dic.txt",
+            "Library/dic.txt",
+        };
+
+#ifdef _WIN32
+        std::vector<wchar_t> executable_path(32768);
+        DWORD path_length = GetModuleFileNameW(
+            nullptr, executable_path.data(),
+            static_cast<DWORD>(executable_path.size()));
+        if (path_length > 0 && path_length < executable_path.size()) {
+            std::filesystem::path executable_directory =
+                std::filesystem::path(executable_path.data()).parent_path();
+            dictionary_paths.push_back(executable_directory / L"dic.txt");
+            dictionary_paths.push_back(executable_directory / L"Library" / L"dic.txt");
+        }
+#endif
+
+        for (const auto& path : dictionary_paths) {
+            std::ifstream file(path);
+            if (file.is_open()) {
+                return file;
+            }
+        }
+        return {};
+    }
+}
 
 WordBoard::WordBoard() : bgf::Board<char>(3, 3, BLANK) {
-    std::ifstream file;
-    const char* dictionary_paths[] = {
-        "dic.txt",
-        "Library/dic.txt",
-    };
-
-    for (const char* path : dictionary_paths) {
-        file.open(path);
-        if (file.is_open()) break;
-        file.clear();
-    }
-
+    std::ifstream file = open_dictionary();
     if (!file.is_open()) {
         throw std::runtime_error(
-            "Could not open dic.txt. Run from the project root or Library directory.");
+            "Could not open dic.txt. Place it beside the executable or in its Library directory.");
     }
 
     std::string word;
