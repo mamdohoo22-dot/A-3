@@ -31,19 +31,17 @@ int main() {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. SUS (3x3)\n"
-            << "2. Four in a Row (6x7)\n"
-            << "3. Memory Tic-Tac-Toe (3x3)\n"
-            << "4. Infinity Tic-Tac-Toe (3x3)\n"
-            << "5. Five-by-Five Tic-Tac-Toe (5x5)\n"
-            << "6. Word Tic-Tac-Toe (3x3)\n"
-            << "7. Misere Tic-Tac-Toe (3x3)\n"
-            << "8. XO (3x3)\n"
-            << "9. Memory Game (3x3)\n"
-            << "10. Four-by-Four Tic-Tac-Toe (4x4)\n"
-            << "11. Pyramid Tic-Tac-Toe\n"
-            << "12. Numerical Tic-Tac-Toe (sum 15)\n"
-            << "13. Diamond Tic-Tac-Toe\n"
+            << "1. SUS\n"
+            << "2. Four-in-a-row\n"
+            << "3. 5 x 5 Tic Tac Toe\n"
+            << "4. Word Tic-Tac-Toe\n"
+            << "5. Misere Tic Tac Toe\n"
+            << "6. Diamond Tic-Tac-Toe\n"
+            << "7. 4 x 4 Tic-Tac-Toe\n"
+            << "8. Pyramid Tic-Tac-Toe\n"
+            << "9. Numerical Tic-Tac-Toe (Group)\n"
+            << "10. Infinity Tic-Tac-Toe (Group)\n"
+            << "11. Memory Tic-Tac-Toe (Group)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -67,23 +65,22 @@ int main() {
             play_game<FiveByFiveBoard, FiveByFiveConsoleUI>();
             break;
         case 4:
-         play_game<WordBoard, WordConsoleUI>();
+            play_game<WordBoard, WordConsoleUI>();
             break;
         case 5:
-        play_game<Misère_Tic_Tac_Toe, Misère_Tic_Tac_Toe_ConsoleUI>();
+            play_game<Misère_Tic_Tac_Toe, Misère_Tic_Tac_Toe_ConsoleUI>();
             break;
         case 6:
-         play_game<DiamondTicTacToeBoard, DiamondTicTacToeConsoleUI>();
-
+            play_game<DiamondTicTacToeBoard, DiamondTicTacToeConsoleUI>();
             break;
         case 7:
-        play_game<FourByFourBoard, FourByFourConsoleUI>();
+            play_game<FourByFourBoard, FourByFourConsoleUI>();
             break;
         case 8:
-        play_game<PyramidBoard, PyramidConsoleUI>();
+            play_game<PyramidBoard, PyramidConsoleUI>();
             break;
         case 9:
-        play_game<NumericalTicTacToeBoard, NumericalTicTacToeConsoleUI>();    
+            play_game<NumericalTicTacToeBoard, NumericalTicTacToeConsoleUI>();
             break;
         case 10:
             play_game<InfinityBoard, InfinityConsoleUI>();
