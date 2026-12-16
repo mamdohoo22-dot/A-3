@@ -26,7 +26,6 @@
 #include <vector>
 
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
 #include "SUS_GAME.h"
 #include "FourinRow.h"
 #include "FiveByFive_Game.h"
@@ -71,13 +70,6 @@ struct GameDef {
 
 std::vector<GameDef> BuildGames() {
     std::vector<GameDef> g;
-
-    g.push_back({ "XO (3x3)",
-        "Get three of your marks in a row, column or diagonal.",
-        InputMode::CELL, 'X', 'O', "Player X", "Player O", 0,
-        [] { return std::make_shared<XOBoard>(); },
-        [](const std::string& n, char s) { return std::make_shared<XOMinimaxPlayer>(n, s); },
-        nullptr });
 
     g.push_back({ "SUS (3x3)",
         "Player S only places S, player U only places U. Every S-U-S line you "
