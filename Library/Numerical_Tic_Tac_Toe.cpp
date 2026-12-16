@@ -256,33 +256,29 @@ NumericalTicTacToeConsoleUI::setup_players() {
         if (type == bgf::PlayerType::RANDOM) {
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         }
-        if (type == bgf::PlayerType::AI) {
-            return std::make_shared<NumericalTicTacToeMinimaxPlayer>(name, symbol);
-        }
         return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
     };
 
     std::cout << "Player 1 uses odd numbers (1, 3, 5, 7, 9).\n";
-    std::cout << "Choose Player 1 type:\n1. Human\n2. Random Computer\n3. Smart AI\n> ";
+    std::cout << "Choose Player 1 type:\n1. Human\n2. Random Computer\n> ";
     int type1 = 1;
-    while (!(std::cin >> type1) || type1 < 1 || type1 > 3) {
+    while (!(std::cin >> type1) || type1 < 1 || type1 > 2) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid choice. Enter 1, 2, or 3: ";
+        std::cout << "Invalid choice. Enter 1 or 2: ";
     }
 
     std::cout << "Player 2 uses even numbers (2, 4, 6, 8).\n";
-    std::cout << "Choose Player 2 type:\n1. Human\n2. Random Computer\n3. Smart AI\n> ";
+    std::cout << "Choose Player 2 type:\n1. Human\n2. Random Computer\n> ";
     int type2 = 1;
-    while (!(std::cin >> type2) || type2 < 1 || type2 > 3) {
+    while (!(std::cin >> type2) || type2 < 1 || type2 > 2) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid choice. Enter 1, 2, or 3: ";
+        std::cout << "Invalid choice. Enter 1 or 2: ";
     }
 
     auto to_player_type = [](int choice) {
         if (choice == 2) return bgf::PlayerType::RANDOM;
-        if (choice == 3) return bgf::PlayerType::AI;
         return bgf::PlayerType::HUMAN;
     };
 

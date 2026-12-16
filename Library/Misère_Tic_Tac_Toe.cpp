@@ -2,7 +2,8 @@
 #include <algorithm>
 #include <iostream>
 #include <limits>
-#include <utility>
+
+// ==================== Misère_Tic_Tac_Toe ====================
 
 Misère_Tic_Tac_Toe::Misère_Tic_Tac_Toe()
     : bgf::Board<char>(3, 3, BLANK) {
@@ -35,10 +36,12 @@ bool Misère_Tic_Tac_Toe::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
+// In Misère nobody wins directly, a player wins when the opponent loses
 bool Misère_Tic_Tac_Toe::is_win(const bgf::Player<char>& player) const {
     return false;
 }
 
+// A player loses when he completes a line of 3
 bool Misère_Tic_Tac_Toe::is_lose(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
@@ -50,7 +53,7 @@ bool Misère_Tic_Tac_Toe::is_lose(const bgf::Player<char>& player) const {
     }
 
     return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
-           (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+        (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
 
 bool Misère_Tic_Tac_Toe::is_draw(const bgf::Player<char>& player) const {
@@ -65,8 +68,8 @@ std::vector<bgf::Move<char>> Misère_Tic_Tac_Toe::get_valid_moves(char symbol) c
     std::vector<bgf::Move<char>> moves;
     moves.reserve(9 - n_moves);
 
-    for (int i = 0; i < 3; ++i) {
-        for (int j = 0; j < 3; ++j) {
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < columns; ++j) {
             if (board[i][j] == BLANK) {
                 moves.emplace_back(i, j, symbol);
             }
@@ -75,18 +78,18 @@ std::vector<bgf::Move<char>> Misère_Tic_Tac_Toe::get_valid_moves(char symbol) c
     return moves;
 }
 
-Misère_Tic_Tac_Toe_MinimaxPlayer::Misère_Tic_Tac_Toe_MinimaxPlayer(
-    std::string name, char symbol)
+// ==================== Misère_Tic_Tac_Toe_MinimaxPlayer ====================
+
+Misère_Tic_Tac_Toe_MinimaxPlayer::Misère_Tic_Tac_Toe_MinimaxPlayer(std::string name, char symbol)
     : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
 }
 
 char Misère_Tic_Tac_Toe_MinimaxPlayer::opponent_symbol() const {
-    return (symbol == 'X') ? 'O' : 'X';
+    return (this->symbol == 'X') ? 'O' : 'X';
 }
 
-int Misère_Tic_Tac_Toe_MinimaxPlayer::minimax(
-    bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-    bgf::Player<char> self_probe(name, symbol, bgf::PlayerType::AI);
+int Misère_Tic_Tac_Toe_MinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
+    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
     bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
 
     if (sim_board.is_lose(self_probe)) return depth - 10;
@@ -95,36 +98,36 @@ int Misère_Tic_Tac_Toe_MinimaxPlayer::minimax(
 
     if (is_maximizing) {
         int best_score = std::numeric_limits<int>::min();
-        for (const auto& move : sim_board.get_valid_moves(symbol)) {
+        for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
             sim_board.update_board(move);
             best_score = std::max(best_score, minimax(sim_board, depth + 1, false));
             sim_board.undo_move(move);
         }
         return best_score;
     }
-
-    int best_score = std::numeric_limits<int>::max();
-    for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
-        sim_board.update_board(move);
-        best_score = std::min(best_score, minimax(sim_board, depth + 1, true));
-        sim_board.undo_move(move);
+    else {
+        int best_score = std::numeric_limits<int>::max();
+        for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
+            sim_board.update_board(move);
+            best_score = std::min(best_score, minimax(sim_board, depth + 1, true));
+            sim_board.undo_move(move);
+        }
+        return best_score;
     }
-    return best_score;
 }
 
-std::optional<bgf::Move<char>>
-Misère_Tic_Tac_Toe_MinimaxPlayer::choose_move() {
-    const bgf::Board<char>* board = get_board_ptr();
+std::optional<bgf::Move<char>> Misère_Tic_Tac_Toe_MinimaxPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
     if (!board) return std::nullopt;
 
     std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
     if (!sim_board) return std::nullopt;
 
-    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(symbol);
+    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
     if (candidates.empty()) return std::nullopt;
 
     int best_score = std::numeric_limits<int>::min();
-    std::optional<bgf::Move<char>> best_move;
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
 
     for (const auto& move : candidates) {
         sim_board->update_board(move);
@@ -140,28 +143,26 @@ Misère_Tic_Tac_Toe_MinimaxPlayer::choose_move() {
     return best_move;
 }
 
+// ==================== Misère_Tic_Tac_Toe_ConsoleUI ====================
+
 Misère_Tic_Tac_Toe_ConsoleUI::Misère_Tic_Tac_Toe_ConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
 
-std::array<std::shared_ptr<bgf::Player<char>>, 2>
-Misère_Tic_Tac_Toe_ConsoleUI::setup_players() {
-    auto create_player =
-        [this](const std::string& label, char symbol)
-        -> std::shared_ptr<bgf::Player<char>> {
-            std::string name = prompt_player_name(label);
-            bgf::PlayerType type = prompt_player_type(label);
+std::array<std::shared_ptr<bgf::Player<char>>, 2> Misère_Tic_Tac_Toe_ConsoleUI::setup_players() {
+    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
 
-            switch (type) {
-            case bgf::PlayerType::RANDOM:
-                return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
-            case bgf::PlayerType::AI:
-                return std::make_shared<Misère_Tic_Tac_Toe_MinimaxPlayer>(name, symbol);
-            case bgf::PlayerType::HUMAN:
-            default:
-                return std::make_shared<bgf::Player<char>>(
-                    name, symbol, bgf::PlayerType::HUMAN);
-            }
+        switch (type) {
+        case bgf::PlayerType::RANDOM:
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<Misère_Tic_Tac_Toe_MinimaxPlayer>(name, symbol);
+        case bgf::PlayerType::HUMAN:
+        default:
+            return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+        }
         };
 
     return {
@@ -170,12 +171,10 @@ Misère_Tic_Tac_Toe_ConsoleUI::setup_players() {
     };
 }
 
-std::optional<bgf::Move<char>>
-Misère_Tic_Tac_Toe_ConsoleUI::get_human_move(
-    const bgf::Player<char>& player) {
+std::optional<bgf::Move<char>> Misère_Tic_Tac_Toe_ConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
-              << "), enter x and y (0 to 2): ";
+        << "), enter x and y (0 to 2): ";
 
     while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
         std::cin.clear();

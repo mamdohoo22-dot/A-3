@@ -181,20 +181,21 @@ MemoryTicTacToeConsoleUI::MemoryTicTacToeConsoleUI()
 std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryTicTacToeConsoleUI::setup_players() {
     auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
         std::string name = prompt_player_name(label);
-        bgf::PlayerType type = prompt_player_type(label);
-
-        switch (type) {
-        case bgf::PlayerType::RANDOM:
-            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
-
-        case bgf::PlayerType::AI:
-            return std::make_shared<MemoryTicTacToeMinimaxPlayer>(name, symbol);
-
-        case bgf::PlayerType::HUMAN:
-        default:
-            return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+        std::cout << "Choose " << label << " type:\n"
+                  << "1. Human\n"
+                  << "2. Random Computer\n> ";
+        int choice = 1;
+        while (!(std::cin >> choice) || choice < 1 || choice > 2) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid choice. Enter 1 or 2: ";
         }
-        };
+
+        if (choice == 2) {
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        }
+        return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+    };
 
     return {
         create_player("Player X", 'X'),
