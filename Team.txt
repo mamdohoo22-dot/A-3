@@ -1,0 +1,62 @@
+==================================================
+              FCAI - OOP ASSIGNMENT 3
+                     Part 1 ,2
+==================================================
+
+Course: Object-Oriented Programming (CS213)
+
+
+--------------------------------------------------
+TEAM MEMBERS
+--------------------------------------------------
+1. Steven Ehab               | ID: 20250857 s5,s6
+2. Zeyad Mohamed Abbas       | ID: 20250258 s5,s6
+3. Amr Ahmed                 | ID: 20250448 s5,s6
+4. Youssef Mamdouh Francis   | ID: 20250795 s23,s24
+
+
+--------------------------------------------------
+WORK BREAKDOWN
+--------------------------------------------------
+
+1) Steven Ehab (20250857)
+   - UML design
+   - Framework_design_simple.pdf
+   - memory_tic_tac_toe.cpp / memory_tic_tac_toe.h
+   - infinity_tic_tac_toe.cpp / infinity_tic_tac_toe.h
+   - Numerical_Tic_Tac_Toe.cpp/ Numerical_Tic_Tac_Toe.h
+   - 4x4 Tic-Tac-Toe.cpp / 4x4 Tic-Tac-Toe.h
+   - Pyramid Tic-Tac-Toe.cpp / Pyramid Tic-Tac-Toe.h
+
+2) Zeyad Mohamed Abbas (20250258)
+   - memory_tic_tac_toe.cpp / memory_tic_tac_toe.h
+   - infinity_tic_tac_toe.cpp / infinity_tic_tac_toe.h
+   - Numerical_Tic_Tac_Toe.cpp/ Numerical_Tic_Tac_Toe.h
+   - SUS_GAME.cpp / SUS_GAME.h
+   - Four-in-a-row.cpp/ Four-in-a-row.h
+
+3) Amr Ahmed (20250448)
+   - memory_tic_tac_toe.cpp / memory_tic_tac_toe.h
+   - infinity_tic_tac_toe.cpp / infinity_tic_tac_toe.h
+   - Numerical_Tic_Tac_Toe.cpp/ Numerical_Tic_Tac_Toe.h
+   - 5x5 Tic-Tac-Toe.cpp / 5x5 Tic-Tac-Toe.h
+   - Word Tic-Tac-Toe.cpp / Word Tic-Tac-Toe.h
+
+4) Youssef Mamdouh Francis (20250795)
+   - main.cpp
+   - memory_tic_tac_toe.cpp / memory_tic_tac_toe.h
+   - infinity_tic_tac_toe.cpp / infinity_tic_tac_toe.h
+   - Numerical_Tic_Tac_Toe.cpp/ Numerical_Tic_Tac_Toe.h
+   - Misere Tic-Tac-Toe.cpp / Misere Tic-Tac-Toe.h
+   - Diamond Tic-Tac-Toe.cpp / Diamond Tic-Tac-Toe.h
+   - Games_GUI 1.cpp
+
+--------------------------------------------------
+LINKS
+--------------------------------------------------
+GitHub Repository:
+   https://github.com/mamdohoo22-dot/A-3.git
+--------------------------------------------------
+Youtube video:
+   https://youtu.be/muL5BWoHol4
+==================================================
